@@ -15,7 +15,7 @@ class LogProcessor:
         self.message_dict = {}
         self.ts_threshold = 10
 
-    def __clean_up__(self, current_ts):
+    def _clean_up(self, current_ts):
         print("Cleaning up the Queue for old log entries........\n")
 
         print(f"Log queue before emptying: {self.log_queue}")   
@@ -28,7 +28,7 @@ class LogProcessor:
             if (current_ts - peek[0]) >= self.ts_threshold: # older message at the top of the queue
                 # check if the message in dictionary has updated ts  before popping
 
-                if (current_ts - self.message_dict.get(peek[1])) >=10: # delete from dictionary  
+                if (current_ts - self.message_dict.get(peek[1])) >= self.ts_threshold: # delete from dictionary  
                     self.message_dict.pop(peek[1])
 
                 self.log_queue.popleft()
@@ -39,12 +39,12 @@ class LogProcessor:
         print(f"Log queue after emptying: {self.log_queue}")    
         print(f"dictionary after emptying: {self.message_dict}")       
 
-    def log_allowed(self, log) -> bool:
+    # def log_allowed(self, log) -> bool:
         
-        current_ts, msg  = log
-        last_allowed_ts = self.message_dict.get(msg)
+    #     current_ts, msg  = log
+    #     last_allowed_ts = self.message_dict.get(msg)
                     
-        return (current_ts - last_allowed_ts) >= self.ts_threshold
+    #     return (current_ts - last_allowed_ts) >= self.ts_threshold
 
 
     def process_logs(self, log) -> bool:
@@ -53,18 +53,12 @@ class LogProcessor:
 
         current_ts, msg  = log
 
-        self.__clean_up__(current_ts)
+        self._clean_up(current_ts)
 
         print(f"\nProcessing Current log: {log}")
 
         if msg in self.message_dict: # msg already in the dictionary 
-            
-            if self.log_allowed(log):  # update the ts for existing message
-                self.message_dict[msg] = current_ts
-                print("after updating the ts for existing message")
-                self.log_queue.append(log)
-                log_processed = True
-
+            return log_processed
         else:
             self.log_queue.append(log)
             self.message_dict[msg] = current_ts # key = message , value = last_allowed_timestamp
